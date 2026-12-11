@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Taiyaki Clicker — たい焼き放置クリッカー</title>
+<meta name="description" content="Tap the taiyaki, bake and sell fish-shaped cakes, unlock new flavors and grow from a festival stall to a taiyaki empire. Free idle clicker in your browser.">
+<meta property="og:title" content="Taiyaki Clicker">
+<meta property="og:description" content="Bake, sell, upgrade. From a tiny festival stall to a taiyaki empire — how many can you sell?">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kurimob-cmd.github.io/TaiyakiClicker/">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Kaisei+Tokumin:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Kaisei Tokumin",serif;background:linear-gradient(180deg,#2b1535 0%,#5a2138 45%,#8a3b2e 100%);color:#fff6e8;min-height:100vh}
+header{text-align:center;padding:14px 10px 2px}
+.lanterns{font-size:20px;letter-spacing:14px}
+h1{font-family:"Yuji Syuku",serif;font-size:clamp(34px,8vw,54px);margin:2px 0 0;color:#ffd76a;text-shadow:0 3px 0 #b03a2e,0 6px 18px rgba(0,0,0,.5)}
+.sub{margin:2px 0 6px;color:#ffd9c9;font-size:14px}
+.wrap{max-width:820px;margin:0 auto;padding:0 10px 30px}
+.hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.chip{background:rgba(255,246,232,.12);border:1px solid rgba(255,215,106,.5);border-radius:999px;padding:6px 16px;font-weight:800;font-size:16px}
+.chip small{display:block;font-size:10.5px;font-weight:400;color:#ffd9c9;text-align:center}
+#stage{position:relative;text-align:center;background:radial-gradient(ellipse at 50% 65%,rgba(255,190,90,.35),rgba(0,0,0,.25) 70%);border:6px solid #8a5a33;border-radius:22px;box-shadow:0 14px 40px rgba(0,0,0,.5),inset 0 0 0 4px #6e4525;padding:18px 6px 8px;overflow:hidden;user-select:none}
+#awning{position:absolute;top:0;left:0;right:0;height:26px;background:repeating-linear-gradient(90deg,#c0392b 0 42px,#fff6e8 42px 84px);border-bottom:4px solid #8a5a33}
+#taiyakiBtn{background:none;border:none;cursor:pointer;padding:0;margin-top:16px;position:relative;z-index:2}
+#taiyakiBtn svg{width:min(340px,78vw);height:auto;filter:drop-shadow(0 16px 14px rgba(0,0,0,.45));transition:transform .08s}
+#taiyakiBtn:active svg{transform:scale(.93) rotate(-2deg)}
+.bob{animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.steam{position:absolute;font-size:26px;color:rgba(255,255,255,.75);pointer-events:none;animation:rise 1.6s ease-out forwards;z-index:3}
+@keyframes rise{0%{opacity:0;transform:translateY(0) scale(.7)}25%{opacity:.9}100%{opacity:0;transform:translateY(-110px) translateX(14px) scale(1.5)}}
+.floatYen{position:absolute;font-weight:800;font-size:22px;color:#ffd76a;text-shadow:0 2px 4px rgba(0,0,0,.6);pointer-events:none;animation:floatUp 1s ease-out forwards;z-index:4}
+@keyframes floatUp{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-90px)}}
+#tapHint{font-size:14px;color:#ffe9d2;margin:2px 0 10px}
+h2{font-family:"Yuji Syuku",serif;color:#ffd76a;margin:22px 4px 8px;font-size:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.card{background:rgba(255,246,232,.1);border:1px solid rgba(255,215,106,.4);border-radius:16px;padding:12px 14px}
+.card .name{font-weight:800;font-size:17px}
+.card .desc{font-size:13px;color:#ffe0cb;margin:3px 0 8px;line-height:1.5}
+.buyBtn{background:linear-gradient(180deg,#e8a13c,#c96a1e);color:#fff;border:none;border-radius:999px;padding:8px 18px;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 3px 0 #8a4a12}
+.buyBtn:disabled{opacity:.38;cursor:default;box-shadow:none}
+.buyBtn:not(:disabled):active{transform:translateY(2px);box-shadow:none}
+.owned{float:right;background:rgba(0,0,0,.3);border-radius:999px;padding:2px 12px;font-weight:800}
+.flavorBtn{width:100%;text-align:left;background:rgba(255,246,232,.1);border:2px solid rgba(255,215,106,.35);color:#fff6e8;border-radius:16px;padding:11px 14px;font-family:inherit;cursor:pointer}
+.flavorBtn.sel{border-color:#ffd76a;background:rgba(255,215,106,.22)}
+.flavorBtn:disabled{opacity:.45;cursor:default}
+.flavorBtn .name{font-weight:800;font-size:16px}
+.flavorBtn .desc{font-size:12.5px;color:#ffe0cb}
+.dot{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-3px;margin-right:7px;border:2px solid rgba(255,255,255,.6)}
+.ach{display:flex;gap:10px;align-items:center;background:rgba(255,246,232,.08);border-radius:14px;padding:9px 13px;opacity:.45}
+.ach.got{opacity:1;border:1px solid rgba(255,215,106,.6)}
+.ach .ic{font-size:24px}
+.ach .name{font-weight:800;font-size:14.5px}
+.ach .desc{font-size:12px;color:#ffe0cb}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:24px 0 4px}
+.actBtn{background:#fff6e8;color:#8a3b2e;border:none;border-radius:999px;padding:10px 22px;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.actBtn.ghost{background:transparent;color:#ffd9c9;border:1px solid rgba(255,217,201,.6)}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(80px);background:#fff6e8;color:#6e2b1e;font-weight:800;border-radius:16px;padding:13px 22px;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:transform .35s;z-index:50;max-width:92vw;text-align:center}
+#toast.show{transform:translateX(-50%) translateY(0)}
+footer{text-align:center;padding:18px 10px 34px;font-size:13.5px;color:#ffd9c9;line-height:2}
+footer a{color:#ffd76a;text-decoration:none;margin:0 6px;white-space:nowrap}
+footer a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<header>
+  <div class="lanterns">🏮🏮🏮🏮🏮</div>
+  <h1>たい焼き Taiyaki Clicker</h1>
+  <p class="sub">Tap the taiyaki to bake &amp; sell. Grow your stall into an empire!</p>
+</header>
+<div class="wrap">
+  <div class="hud">
+    <div class="chip"><small>Money</small><span id="money">¥0</span></div>
+    <div class="chip"><small>Per tap</small><span id="perTap">¥10</span></div>
+    <div class="chip"><small>Auto / sec</small><span id="perSec">¥0</span></div>
+    <div class="chip"><small>Sold</small><span id="sold">0</span></div>
+  </div>
+
+  <div id="stage">
+    <div id="awning"></div>
+    <button id="taiyakiBtn" aria-label="Bake a taiyaki">
+      <svg id="taiyakiSvg" class="bob" viewBox="0 0 360 230" role="img" aria-label="Taiyaki">
+        <defs>
+          <radialGradient id="bodyGrad" cx="42%" cy="38%" r="75%">
+            <stop id="gradHi" offset="0%" stop-color="#f2c078"/>
+            <stop id="gradMid" offset="55%" stop-color="#dd9a4e"/>
+            <stop id="gradLo" offset="100%" stop-color="#b96f2c"/>
+          </radialGradient>
+        </defs>
+        <!-- tail fan -->
+        <path id="tail" d="M268 115 L338 52 Q352 115 338 178 Z" fill="url(#bodyGrad)" stroke="#8a4f1c" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M282 115 L330 72 M286 115 L336 115 M282 115 L330 158" stroke="#8a4f1c" stroke-width="3" fill="none" opacity=".55"/>
+        <!-- body -->
+        <path id="body" d="M28 115 Q40 38 140 26 Q248 16 282 78 Q296 115 282 152 Q248 214 140 204 Q40 192 28 115 Z" fill="url(#bodyGrad)" stroke="#8a4f1c" stroke-width="4"/>
+        <!-- dorsal fin -->
+        <path d="M150 30 Q196 4 232 34 Q192 44 150 30 Z" fill="#c97f38" stroke="#8a4f1c" stroke-width="3" opacity=".9"/>
+        <!-- scales -->
+        <g id="scales" fill="none" stroke="#a86424" stroke-width="3" opacity=".6"></g>
+        <!-- pectoral fin -->
+        <path d="M128 140 Q104 176 140 186 Q158 160 128 140 Z" fill="#c97f38" stroke="#8a4f1c" stroke-width="3" opacity=".95"/>
+        <!-- gill curve -->
+        <path d="M104 52 Q84 115 104 178" fill="none" stroke="#8a4f1c" stroke-width="4" opacity=".7"/>
+        <!-- eye & mouth -->
+        <circle cx="66" cy="96" r="9" fill="#3a2410"/>
+        <circle cx="69" cy="92" r="3.2" fill="#fff"/>
+        <path d="M34 128 Q48 138 62 130" fill="none" stroke="#8a4f1c" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="52" cy="122" r="9" fill="#f2a0a0" opacity=".65"/>
+      </svg>
+    </button>
+    <div id="tapHint">👆 Tap to bake! <span id="flavorNow"></span></div>
+  </div>
+
+  <h2>🍡 Flavors 味</h2>
+  <div class="grid" id="flavors"></div>
+
+  <h2>🏮 Auto-sellers 自動販売</h2>
+  <div class="grid" id="gens"></div>
+
+  <h2>🔥 Upgrades</h2>
+  <div class="grid" id="upgrades"></div>
+
+  <h2>🏆 Achievements 実績</h2>
+  <div class="grid" id="achs"></div>
+
+  <div class="actions">
+    <button class="actBtn" id="cardBtn">🖼 Result card PNG</button>
+    <button class="actBtn" id="shareBtn">𝕏 Share score</button>
+    <button class="actBtn" id="copyBtn">🔗 Copy share URL</button>
+    <button class="actBtn" id="soundBtn">🔊 Sound ON</button>
+    <button class="actBtn ghost" id="resetBtn">Reset</button>
+  </div>
+</div>
+
+<footer>
+  <div>More Japanese mini-apps:</div>
+  <a href="https://kurimob-cmd.github.io/KamonMaker/">家紋 Kamon</a>·
+  <a href="https://kurimob-cmd.github.io/WagaraMaker/">和柄 Wagara</a>·
+  <a href="https://kurimob-cmd.github.io/WairoMaker/">和色 Wairo</a>·
+  <a href="https://kurimob-cmd.github.io/WaonMixer/">和音 Waon</a>·
+  <a href="https://kurimob-cmd.github.io/OmamoriMaker/">お守り Omamori</a>·
+  <a href="https://kurimob-cmd.github.io/EkinameMaker/">駅名標 Ekiname</a>·
+  <a href="https://kurimob-cmd.github.io/DarumaMaker/">だるま Daruma</a>·
+  <a href="https://kurimob-cmd.github.io/ZenGarden/">禅の砂庭 Zen Garden</a>·
+  <a href="https://kurimob-cmd.github.io/KingyoSukui/">金魚すくい Kingyo</a>
+  <div>Free · No sign-up · Data stays on your device</div>
+</footer>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const FLAVORS=[
+ {id:"anko",name:"Anko あんこ",desc:"Classic sweet red bean. The original.",price:10,unlock:0,hi:"#f2c078",mid:"#dd9a4e",lo:"#b96f2c"},
+ {id:"custard",name:"Custard クリーム",desc:"Smooth vanilla custard cream.",price:25,unlock:500,hi:"#f7d98a",mid:"#eebd5e",lo:"#c98f2e"},
+ {id:"matcha",name:"Matcha 抹茶",desc:"Bitter-sweet green tea cream.",price:60,unlock:5000,hi:"#b5cf7e",mid:"#8fb356",lo:"#5f7f33"},
+ {id:"choco",name:"Chocolate チョコ",desc:"Rich melted chocolate inside.",price:150,unlock:50000,hi:"#a9744f",mid:"#7d4f2e",lo:"#54331c"},
+ {id:"cheese",name:"Cheese チーズ",desc:"Stretchy, salty-sweet cheese.",price:400,unlock:500000,hi:"#f7e08a",mid:"#eec95e",lo:"#c9a02e"},
+ {id:"sakura",name:"Sakura 桜 (limited)",desc:"Seasonal cherry-blossom anko.",price:1200,unlock:5000000,hi:"#f7c3d4",mid:"#eda4bc",lo:"#c9738f"},
+ {id:"golden",name:"Golden 黄金 (legendary)",desc:"A taiyaki of pure gold. Probably.",price:5000,unlock:50000000,hi:"#ffe98a",mid:"#f2c94c",lo:"#c99612"}
+];
+const GENS=[
+ {id:"cart",name:"Yatai Cart 屋台",desc:"A little festival cart sells for you.",base:100,rate:5,icon:"🛒"},
+ {id:"clerk",name:"Shop Clerk 店員",desc:"A cheerful clerk, flipping all day.",base:1100,rate:28,icon:"🧑‍🍳"},
+ {id:"shop",name:"Taiyaki Shop 店舗",desc:"Your own shop on the shopping street.",base:12000,rate:160,icon:"🏪"},
+ {id:"chain",name:"Chain Stores チェーン店",desc:"Taiyaki shops across the city.",base:130000,rate:950,icon:"🏬"},
+ {id:"factory",name:"Taiyaki Factory 工場",desc:"Conveyor belts of golden fish.",base:1400000,rate:6000,icon:"🏭"},
+ {id:"empire",name:"Taiyaki Empire 帝国",desc:"The world runs on your taiyaki.",base:20000000,rate:40000,icon:"👑"}
+];
+const UPGRADES=[
+ {id:"iron",name:"Better Iron 鉄板",desc:"Tap value ×2.",cost:1000,icon:"🍳"},
+ {id:"wings",name:"Crispy Wings 羽根つき",desc:"Tap value ×2 again.",cost:25000,icon:"🪽"},
+ {id:"batter",name:"Secret Batter 秘伝の生地",desc:"Auto income ×2.",cost:100000,icon:"🥣"},
+ {id:"mold",name:"Golden Mold 黄金の型",desc:"Tap value ×3.",cost:2000000,icon:"✨"},
+ {id:"festival",name:"Eternal Festival 永遠の祭り",desc:"Auto income ×3.",cost:30000000,icon:"🎆"}
+];
+const ACHS=[
+ {id:"a1",icon:"🐟",name:"First Taiyaki",desc:"Sell 1 taiyaki",test:s=>s.sold>=1},
+ {id:"a2",icon:"🔥",name:"Getting Warm",desc:"Tap 100 times",test:s=>s.clicks>=100},
+ {id:"a3",icon:"💴",name:"First ¥10K",desc:"Earn ¥10,000 total",test:s=>s.total>=10000},
+ {id:"a4",icon:"🏮",name:"Stall Owner",desc:"Own 5 auto-sellers",test:s=>genCount(s)>=5},
+ {id:"a5",icon:"🍵",name:"Flavor Explorer",desc:"Unlock 3 flavors",test:s=>FLAVORS.filter(f=>s.total>=f.unlock).length>=3},
+ {id:"a6",icon:"💰",name:"Millionaire Baker",desc:"Earn ¥1,000,000 total",test:s=>s.total>=1000000},
+ {id:"a7",icon:"🏭",name:"Industrial Fish",desc:"Own a Taiyaki Factory",test:s=>(s.gens.factory||0)>=1},
+ {id:"a8",icon:"👑",name:"Taiyaki Empire",desc:"Earn ¥100,000,000 total",test:s=>s.total>=100000000}
+];
+const KEY="taiyakiclicker.v1";
+let S={money:0,total:0,clicks:0,sold:0,flavor:"anko",gens:{},upgrades:{},achs:{},last:Date.now(),sound:true};
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw));}catch(e){}
+function save(){S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function flavor(){return FLAVORS.find(f=>f.id===S.flavor)||FLAVORS[0];}
+function genCount(s){return Object.values(s.gens).reduce((a,b)=>a+b,0);}
+function tapValue(){let v=flavor().price;if(S.upgrades.iron)v*=2;if(S.upgrades.wings)v*=2;if(S.upgrades.mold)v*=3;return v;}
+function autoRate(){let r=0;for(const g of GENS)r+=(S.gens[g.id]||0)*g.rate;
+  r*=flavor().price/10;if(S.upgrades.batter)r*=2;if(S.upgrades.festival)r*=3;return r;}
+function genCost(g){return Math.ceil(g.base*Math.pow(1.15,S.gens[g.id]||0));}
+function fmt(n){if(n<1000)return "¥"+Math.floor(n).toLocaleString("en-US");
+  const u=["K","M","B","T","Qa","Qi"];let i=-1;while(n>=1000&&i<u.length-1){n/=1000;i++;}
+  return "¥"+(n>=100?n.toFixed(0):n>=10?n.toFixed(1):n.toFixed(2))+u[i];}
+function fmtNum(n){return fmt(n).slice(1);}
+
+/* scales */
+(function(){const g=$("scales");let s="";
+  for(let row=0;row<4;row++)for(let col=0;col<5;col++){
+    const x=118+col*30+(row%2)*15,y=58+row*30;
+    s+='<path d="M'+(x-15)+' '+y+' Q'+x+' '+(y+18)+' '+(x+15)+' '+y+'"/>';
+  }g.innerHTML=s;})();
+
+function applyFlavor(){const f=flavor();
+  $("gradHi").setAttribute("stop-color",f.hi);
+  $("gradMid").setAttribute("stop-color",f.mid);
+  $("gradLo").setAttribute("stop-color",f.lo);
+  $("flavorNow").textContent="— "+f.name+" ("+fmt(f.price)+" each)";}
+
+function render(){
+  $("money").textContent=fmt(S.money);
+  $("perTap").textContent=fmt(tapValue());
+  $("perSec").textContent=fmt(autoRate());
+  $("sold").textContent=fmtNum(S.sold);
+  applyFlavor();
+  $("flavors").innerHTML=FLAVORS.map(f=>{
+    const un=S.total>=f.unlock;
+    return '<button class="flavorBtn'+(S.flavor===f.id?" sel":"")+'" data-flavor="'+f.id+'" '+(un?"":"disabled")+'>'+
+      '<span class="name"><span class="dot" style="background:'+f.mid+'"></span>'+f.name+'</span><br>'+
+      '<span class="desc">'+(un?f.desc+" · "+fmt(f.price)+" each":"🔒 Unlock at "+fmt(f.unlock)+" total earned")+'</span></button>';
+  }).join("");
+  $("gens").innerHTML=GENS.map(g=>{
+    const c=genCost(g),n=S.gens[g.id]||0;
+    return '<div class="card"><span class="owned">×'+n+'</span><div class="name">'+g.icon+" "+g.name+'</div>'+
+      '<div class="desc">'+g.desc+"<br>"+fmt(g.rate*(flavor().price/10))+"/sec each</div>"+
+      '<button class="buyBtn" data-gen="'+g.id+'" '+(S.money>=c?"":"disabled")+'>Buy '+fmt(c)+'</button></div>';
+  }).join("");
+  $("upgrades").innerHTML=UPGRADES.map(u=>{
+    const got=!!S.upgrades[u.id];
+    return '<div class="card"><div class="name">'+u.icon+" "+u.name+'</div><div class="desc">'+u.desc+'</div>'+
+      (got?'<button class="buyBtn" disabled>✓ Owned</button>'
+          :'<button class="buyBtn" data-up="'+u.id+'" '+(S.money>=u.cost?"":"disabled")+'>Buy '+fmt(u.cost)+'</button>')+'</div>';
+  }).join("");
+  $("achs").innerHTML=ACHS.map(a=>{
+    const got=!!S.achs[a.id];
+    return '<div class="ach'+(got?" got":"")+'"><div class="ic">'+(got?a.icon:"🔒")+'</div><div><div class="name">'+a.name+'</div><div class="desc">'+a.desc+'</div></div></div>';
+  }).join("");
+  document.querySelectorAll("[data-flavor]").forEach(b=>b.onclick=()=>{S.flavor=b.dataset.flavor;ding(880);save();render();});
+  document.querySelectorAll("[data-gen]").forEach(b=>b.onclick=()=>{
+    const g=GENS.find(x=>x.id===b.dataset.gen),c=genCost(g);
+    if(S.money<c)return;S.money-=c;S.gens[g.id]=(S.gens[g.id]||0)+1;ding(660);checkAchs();save();render();});
+  document.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>{
+    const u=UPGRADES.find(x=>x.id===b.dataset.up);
+    if(S.money<u.cost||S.upgrades[u.id])return;S.money-=u.cost;S.upgrades[u.id]=true;
+    toast("🔥 "+u.name+" acquired!");ding(990);save();render();});
+}
+let toastTimer=null;
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),3200);}
+function checkAchs(){for(const a of ACHS){if(!S.achs[a.id]&&a.test(S)){S.achs[a.id]=true;toast("🏆 Achievement: "+a.name);ding(1320);}}}
+
+/* ---- sound (Web Audio synth) ---- */
+let AC=null,master=null,bgmTimer=null,bgmOn=false;
+function audio(){if(AC)return AC;
+  AC=new (window.AudioContext||window.webkitAudioContext)();
+  const comp=AC.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=6;
+  master=AC.createGain();master.gain.value=.8;master.connect(comp);comp.connect(AC.destination);
+  return AC;}
+function noiseBuf(){const b=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate),d=b.getChannelData(0);
+  let last=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;last=(last+.04*w)/1.04;d[i]=last*3;}return b;}
+function sizzle(){if(!S.sound)return;audio();if(AC.state==="suspended")AC.resume();
+  const src=AC.createBufferSource();src.buffer=noiseBuf();
+  const bp=AC.createBiquadFilter();bp.type="bandpass";bp.frequency.value=3200+Math.random()*1500;bp.Q.value=.7;
+  const g=AC.createGain();const t=AC.currentTime;
+  g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.28);
+  src.connect(bp);bp.connect(g);g.connect(master);src.start();src.stop(t+.3);}
+function ding(freq){if(!S.sound)return;audio();if(AC.state==="suspended")AC.resume();
+  [freq,freq*1.5].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.07;
+    o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.12,t);
+    g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g);g.connect(master);o.start(t);o.stop(t+.4);});}
+const SCALE=[293.66,311.13,392,440,466.16,587.33,622.25,783.99];
+function bgmStep(){if(!bgmOn)return;audio();const t=AC.currentTime;
+  /* taiko */
+  const o=AC.createOscillator(),g=AC.createGain();
+  o.type="sine";o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(55,t+.18);
+  g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);
+  o.connect(g);g.connect(master);o.start(t);o.stop(t+.3);
+  /* flute note */
+  if(Math.random()<.75){const f=SCALE[Math.floor(Math.random()*SCALE.length)];
+    const fo=AC.createOscillator(),fg=AC.createGain(),vib=AC.createOscillator(),vg=AC.createGain();
+    fo.type="sine";fo.frequency.value=f;vib.frequency.value=5.5;vg.gain.value=f*.006;
+    vib.connect(vg);vg.connect(fo.frequency);
+    fg.gain.setValueAtTime(0,t);fg.gain.linearRampToValueAtTime(.05,t+.06);
+    fg.gain.exponentialRampToValueAtTime(.001,t+.55);
+    fo.connect(fg);fg.connect(master);fo.start(t);vib.start(t);fo.stop(t+.6);vib.stop(t+.6);}
+  bgmTimer=setTimeout(bgmStep,430+Math.random()*120);}
+function setBgm(on){bgmOn=on&&S.sound;clearTimeout(bgmTimer);if(bgmOn)bgmStep();
+  $("soundBtn").textContent=S.sound?"🔊 Sound ON":"🔇 Sound OFF";}
+
+/* ---- tap ---- */
+$("taiyakiBtn").addEventListener("pointerdown",e=>{
+  const v=tapValue();S.money+=v;S.total+=v;S.clicks++;S.sold++;
+  sizzle();if(S.clicks%10===0)ding(1174);
+  const stage=$("stage"),r=stage.getBoundingClientRect();
+  const x=(e.clientX||r.left+r.width/2)-r.left,y=(e.clientY||r.top+r.height/2)-r.top;
+  const f=document.createElement("div");f.className="floatYen";f.textContent="+"+fmt(v);
+  f.style.left=(x-24)+"px";f.style.top=(y-14)+"px";stage.appendChild(f);
+  setTimeout(()=>f.remove(),1000);
+  for(let i=0;i<2;i++){const st=document.createElement("div");st.className="steam";st.textContent="♨";
+    st.style.left=(x-40+Math.random()*70)+"px";st.style.top=(y-60)+"px";stage.appendChild(st);
+    setTimeout(()=>st.remove(),1600);}
+  checkAchs();render();
+});
+
+/* idle steam */
+setInterval(()=>{const stage=$("stage");if(document.hidden)return;
+  const st=document.createElement("div");st.className="steam";st.textContent="♨";
+  st.style.left=(38+Math.random()*24)+"%";st.style.top="34%";stage.appendChild(st);
+  setTimeout(()=>st.remove(),1600);},1400);
+
+/* ---- tick / offline ---- */
+let lastTick=Date.now();
+setInterval(()=>{const now=Date.now(),dt=(now-lastTick)/1000;lastTick=now;
+  const gain=autoRate()*dt;
+  if(gain>0){S.money+=gain;S.total+=gain;S.sold+=gain/Math.max(1,tapValue());}
+  $("money").textContent=fmt(S.money);$("sold").textContent=fmtNum(S.sold);
+},200);
+setInterval(()=>{checkAchs();render();save();},3000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)save();});
+window.addEventListener("beforeunload",save);
+
+(function offline(){const elapsed=(Date.now()-(S.last||Date.now()))/1000;
+  const rate=autoRate();
+  if(elapsed>60&&rate>0){const gain=rate*Math.min(elapsed,8*3600);
+    S.money+=gain;S.total+=gain;
+    setTimeout(()=>toast("🏮 While you were away, your stall earned "+fmt(gain)+"!"),600);}
+})();
+
+/* shared score */
+(function(){const m=location.hash.match(/s=([\d.]+)&c=(\d+)/);
+  if(m)setTimeout(()=>toast("🐟 A friend earned "+fmt(+m[1])+" with "+(+m[2]).toLocaleString()+" taps. Can you beat it?"),900);})();
+
+/* ---- actions ---- */
+function shareUrl(){const base=(/itch\.(io|zone)$/.test(location.hostname)||location.hostname.endsWith(".itch.zone"))
+    ?"https://kurimob-cmd.github.io/TaiyakiClicker/":location.origin+location.pathname;
+  return base+"#s="+Math.floor(S.total)+"&c="+S.clicks;}
+$("shareBtn").onclick=()=>{const text="I earned "+fmt(S.total)+" selling taiyaki 🐟🏮 ("+fmtNum(S.sold)+" sold) #TaiyakiClicker";
+  window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(text)+"&url="+encodeURIComponent(shareUrl()),"_blank");};
+$("copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText(shareUrl());toast("🔗 Share URL copied!");}
+  catch(e){toast(shareUrl());}};
+$("soundBtn").onclick=()=>{S.sound=!S.sound;setBgm(S.sound);save();};
+$("resetBtn").onclick=()=>{if(confirm("Reset all progress?")){
+  S={money:0,total:0,clicks:0,sold:0,flavor:"anko",gens:{},upgrades:{},achs:{},last:Date.now(),sound:S.sound};
+  save();render();toast("Fresh stall, fresh start 🏮");}};
+$("cardBtn").onclick=()=>{
+  const c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d");
+  const gr=x.createLinearGradient(0,0,0,1350);gr.addColorStop(0,"#2b1535");gr.addColorStop(.55,"#5a2138");gr.addColorStop(1,"#8a3b2e");
+  x.fillStyle=gr;x.fillRect(0,0,1080,1350);
+  for(let i=0;i<12;i++){x.fillStyle=i%2?"#fff6e8":"#c0392b";x.fillRect(i*90,0,90,64);}
+  x.textAlign="center";x.fillStyle="#ffd76a";
+  x.font="92px 'Yuji Syuku',serif";x.fillText("たい焼き",540,220);
+  x.font="700 54px 'Kaisei Tokumin',serif";x.fillText("Taiyaki Clicker",540,300);
+  /* fish */
+  const f=flavor();x.save();x.translate(540,620);x.scale(1.55,1.55);x.translate(-180,-115);
+  const fg=x.createRadialGradient(150,88,20,180,115,190);
+  fg.addColorStop(0,f.hi);fg.addColorStop(.55,f.mid);fg.addColorStop(1,f.lo);
+  x.fillStyle=fg;x.strokeStyle="#8a4f1c";x.lineWidth=4;
+  x.beginPath();x.moveTo(268,115);x.lineTo(338,52);x.quadraticCurveTo(352,115,338,178);x.closePath();x.fill();x.stroke();
+  x.beginPath();x.moveTo(28,115);x.quadraticCurveTo(40,38,140,26);x.quadraticCurveTo(248,16,282,78);
+  x.quadraticCurveTo(296,115,282,152);x.quadraticCurveTo(248,214,140,204);x.quadraticCurveTo(40,192,28,115);
+  x.closePath();x.fill();x.stroke();
+  x.strokeStyle="rgba(168,100,36,.65)";x.lineWidth=3;
+  for(let row=0;row<4;row++)for(let col=0;col<5;col++){const sx=118+col*30+(row%2)*15,sy=58+row*30;
+    x.beginPath();x.moveTo(sx-15,sy);x.quadraticCurveTo(sx,sy+18,sx+15,sy);x.stroke();}
+  x.fillStyle="#3a2410";x.beginPath();x.arc(66,96,9,0,7);x.fill();
+  x.fillStyle="#fff";x.beginPath();x.arc(69,92,3.2,0,7);x.fill();
+  x.restore();
+  x.fillStyle="#fff6e8";x.font="800 76px 'Kaisei Tokumin',serif";
+  x.fillText(fmt(S.total)+" earned",540,940);
+  x.font="700 48px 'Kaisei Tokumin',serif";x.fillStyle="#ffd9c9";
+  x.fillText(fmtNum(S.sold)+" taiyaki sold · "+flavor().name,540,1020);
+  x.fillText(fmt(autoRate())+" / sec auto income",540,1095);
+  x.font="40px 'Kaisei Tokumin',serif";x.fillStyle="#ffd76a";
+  x.fillText("kurimob-cmd.github.io/TaiyakiClicker",540,1240);
+  const a=document.createElement("a");a.download="taiyaki-clicker.png";a.href=c.toDataURL("image/png");a.click();
+  toast("🖼 Result card saved!");};
+
+render();setBgm(false);
+document.addEventListener("pointerdown",()=>{if(S.sound&&!bgmOn)setBgm(true);},{once:true});
+</script>
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "6eab04615e0d4e8c944a2d7a89e90d4f"}'></script>
+</body>
+</html>
