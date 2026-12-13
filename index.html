@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Taiyaki Clicker — たい焼き放置クリッカー</title>
 <meta name="description" content="Tap the taiyaki, bake and sell fish-shaped cakes, unlock new flavors and grow from a festival stall to a taiyaki empire. Free idle clicker in your browser.">
 <meta property="og:title" content="Taiyaki Clicker">
@@ -23,7 +23,7 @@ h1{font-family:"Yuji Syuku",serif;font-size:clamp(34px,8vw,54px);margin:2px 0 0;
 .wrap{max-width:820px;margin:0 auto;padding:0 10px 30px}
 .hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0}
 .chip{background:rgba(255,246,232,.12);border:1px solid rgba(255,215,106,.5);border-radius:999px;padding:6px 16px;font-weight:800;font-size:16px}
-.chip small{display:block;font-size:10.5px;font-weight:400;color:#ffd9c9;text-align:center}
+.chip small{display:block;font-size:12px;font-weight:400;color:#ffd9c9;text-align:center}
 #stage{position:relative;text-align:center;background:radial-gradient(ellipse at 50% 65%,rgba(255,190,90,.35),rgba(0,0,0,.25) 70%);border:6px solid #8a5a33;border-radius:22px;box-shadow:0 14px 40px rgba(0,0,0,.5),inset 0 0 0 4px #6e4525;padding:18px 6px 8px;overflow:hidden;user-select:none}
 #awning{position:absolute;top:0;left:0;right:0;height:26px;background:repeating-linear-gradient(90deg,#c0392b 0 42px,#fff6e8 42px 84px);border-bottom:4px solid #8a5a33}
 #taiyakiBtn{background:none;border:none;cursor:pointer;padding:0;margin-top:16px;position:relative;z-index:2}
@@ -64,6 +64,11 @@ h2{font-family:"Yuji Syuku",serif;color:#ffd76a;margin:22px 4px 8px;font-size:24
 footer{text-align:center;padding:18px 10px 34px;font-size:13.5px;color:#ffd9c9;line-height:2}
 footer a{color:#ffd76a;text-decoration:none;margin:0 6px;white-space:nowrap}
 footer a:hover{text-decoration:underline}
+
+:focus-visible{outline:3px solid #ffd76a;outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.buyBtn,.actBtn{min-height:44px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -130,7 +135,7 @@ footer a:hover{text-decoration:underline}
     <button class="actBtn" id="cardBtn">🖼 Result card PNG</button>
     <button class="actBtn" id="shareBtn">𝕏 Share score</button>
     <button class="actBtn" id="copyBtn">🔗 Copy share URL</button>
-    <button class="actBtn" id="soundBtn">🔊 Sound ON</button>
+    <button class="actBtn" id="soundBtn" aria-pressed="true">🔊 Sound ON</button>
     <button class="actBtn ghost" id="resetBtn">Reset</button>
   </div>
 </div>
@@ -149,7 +154,7 @@ footer a:hover{text-decoration:underline}
   <a href="https://kurimob-cmd.github.io/BentoBuilder/">弁当 Bento Builder</a>
   <div>Free · No sign-up · Data stays on your device</div>
 </footer>
-<div id="toast"></div>
+<div id="toast" aria-live="polite"></div>
 
 <script>
 "use strict";
@@ -224,7 +229,7 @@ function render(){
   applyFlavor();
   $("flavors").innerHTML=FLAVORS.map(f=>{
     const un=S.total>=f.unlock;
-    return '<button class="flavorBtn'+(S.flavor===f.id?" sel":"")+'" data-flavor="'+f.id+'" '+(un?"":"disabled")+'>'+
+    return '<button class="flavorBtn'+(S.flavor===f.id?" sel":"")+'" data-flavor="'+f.id+'" aria-pressed="'+(S.flavor===f.id)+'" '+(un?"":"disabled")+'>'+
       '<span class="name"><span class="dot" style="background:'+f.mid+'"></span>'+f.name+'</span><br>'+
       '<span class="desc">'+(un?f.desc+" · "+fmt(f.price)+" each":"🔒 Unlock at "+fmt(f.unlock)+" total earned")+'</span></button>';
   }).join("");
@@ -294,7 +299,7 @@ function bgmStep(){if(!bgmOn)return;audio();const t=AC.currentTime;
     fo.connect(fg);fg.connect(master);fo.start(t);vib.start(t);fo.stop(t+.6);vib.stop(t+.6);}
   bgmTimer=setTimeout(bgmStep,430+Math.random()*120);}
 function setBgm(on){bgmOn=on&&S.sound;clearTimeout(bgmTimer);if(bgmOn)bgmStep();
-  $("soundBtn").textContent=S.sound?"🔊 Sound ON":"🔇 Sound OFF";}
+  $("soundBtn").textContent=S.sound?"🔊 Sound ON":"🔇 Sound OFF";$("soundBtn").setAttribute("aria-pressed",S.sound);}
 
 /* ---- tap ---- */
 $("taiyakiBtn").addEventListener("pointerdown",e=>{
